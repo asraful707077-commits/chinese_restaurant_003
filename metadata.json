@@ -1,0 +1,6 @@
+{
+  "name": "QINGLAN — Contemporary Jiangnan & Hearth Dining",
+  "description": "Award-winning luxury Chinese restaurant digital experience featuring dynamic time-based theming, editorial menu discovery, online ordering, table reservations, customer accounts, and a full-stack restaurant management dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

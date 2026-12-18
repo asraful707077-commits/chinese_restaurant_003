@@ -1,0 +1,201 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* =====================================================================
+   QINGLAN — DYNAMIC TIME-BASED DESIGN TOKEN SYSTEM
+   Four art-directed visual atmospheres synced to local clock time
+   ===================================================================== */
+
+:root,
+[data-theme="morning"] {
+  --ql-bg: #F5F4EE;
+  --ql-surface: #EAE8DF;
+  --ql-elevated: #FFFFFF;
+  --ql-ink: #1A2621;
+  --ql-muted: #56665E;
+  --ql-border: #D4D2C5;
+  --ql-border-subtle: rgba(26, 38, 33, 0.1);
+  --ql-accent: #275849;
+  --ql-accent-hover: #1E4438;
+  --ql-accent-ink: #F5F4EE;
+  --ql-secondary: #BA7752;
+  --ql-soft-wash: rgba(39, 88, 73, 0.08);
+  --ql-hero-bg: #E7E6DC;
+  --ql-hero-scrim: linear-gradient(105deg, rgba(245, 244, 238, 0.94) 0%, rgba(245, 244, 238, 0.65) 45%, rgba(20, 32, 27, 0.2) 100%);
+  --ql-photo-filter: brightness(1.03) saturate(0.96) contrast(0.99);
+  --ql-card-shadow: 0 18px 45px -24px rgba(26, 38, 33, 0.18);
+  --ql-nav-scrolled: rgba(245, 244, 238, 0.92);
+}
+
+[data-theme="afternoon"] {
+  --ql-bg: #F7EFE5;
+  --ql-surface: #ECE0D1;
+  --ql-elevated: #FFFBF5;
+  --ql-ink: #2B1D17;
+  --ql-muted: #6E5447;
+  --ql-border: #DECBB7;
+  --ql-border-subtle: rgba(43, 29, 23, 0.11);
+  --ql-accent: #B34B2B;
+  --ql-accent-hover: #943B20;
+  --ql-accent-ink: #FFFBF5;
+  --ql-secondary: #485F40;
+  --ql-soft-wash: rgba(179, 75, 43, 0.09);
+  --ql-hero-bg: #EADAC8;
+  --ql-hero-scrim: linear-gradient(105deg, rgba(43, 29, 23, 0.78) 0%, rgba(43, 29, 23, 0.42) 50%, rgba(43, 29, 23, 0.15) 100%);
+  --ql-photo-filter: brightness(1.02) saturate(1.1) contrast(1.04);
+  --ql-card-shadow: 0 18px 45px -24px rgba(64, 34, 20, 0.22);
+  --ql-nav-scrolled: rgba(247, 239, 229, 0.93);
+}
+
+[data-theme="evening"] {
+  --ql-bg: #21161B;
+  --ql-surface: #2C1E24;
+  --ql-elevated: #36252C;
+  --ql-ink: #F4EAE2;
+  --ql-muted: #BCA4A0;
+  --ql-border: #46313A;
+  --ql-border-subtle: rgba(244, 234, 226, 0.12);
+  --ql-accent: #D68A59;
+  --ql-accent-hover: #E09B6D;
+  --ql-accent-ink: #1D1216;
+  --ql-secondary: #B16468;
+  --ql-soft-wash: rgba(214, 138, 89, 0.13);
+  --ql-hero-bg: #181013;
+  --ql-hero-scrim: linear-gradient(105deg, rgba(25, 15, 19, 0.88) 0%, rgba(33, 22, 27, 0.54) 52%, rgba(25, 15, 19, 0.24) 100%);
+  --ql-photo-filter: brightness(0.95) saturate(1.08) sepia(0.08);
+  --ql-card-shadow: 0 24px 60px -24px rgba(8, 3, 5, 0.65);
+  --ql-nav-scrolled: rgba(33, 22, 27, 0.92);
+}
+
+[data-theme="night"] {
+  --ql-bg: #0C1417;
+  --ql-surface: #131F24;
+  --ql-elevated: #1A2A30;
+  --ql-ink: #ECF1EE;
+  --ql-muted: #8FA4A0;
+  --ql-border: #233840;
+  --ql-border-subtle: rgba(236, 241, 238, 0.12);
+  --ql-accent: #52A48E;
+  --ql-accent-hover: #67B7A1;
+  --ql-accent-ink: #081214;
+  --ql-secondary: #CCA66B;
+  --ql-soft-wash: rgba(82, 164, 142, 0.12);
+  --ql-hero-bg: #070D0F;
+  --ql-hero-scrim: linear-gradient(105deg, rgba(7, 13, 15, 0.9) 0%, rgba(12, 20, 23, 0.58) 54%, rgba(7, 13, 15, 0.28) 100%);
+  --ql-photo-filter: brightness(0.9) contrast(1.07) saturate(1.03);
+  --ql-card-shadow: 0 24px 64px -24px rgba(0, 0, 0, 0.72);
+  --ql-nav-scrolled: rgba(12, 20, 23, 0.92);
+}
+
+html {
+  background-color: var(--ql-bg);
+  color: var(--ql-ink);
+  font-family: var(--font-sans);
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: var(--ql-bg);
+  color: var(--ql-ink);
+  overflow-x: hidden;
+  transition:
+    background-color 650ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 650ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.theme-surface {
+  transition:
+    background-color 600ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 600ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 600ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ql-photo {
+  filter: var(--ql-photo-filter);
+  transition:
+    filter 700ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* =====================================================================
+   SCULPTURAL SHAPE LANGUAGE — CIRCULAR, VESSEL & ORGANIC GEOMETRIES
+   ===================================================================== */
+.ql-vessel {
+  border-radius: 44px 16px 44px 16px;
+}
+
+.ql-vessel-alt {
+  border-radius: 16px 44px 16px 44px;
+}
+
+.ql-petal {
+  border-radius: 36px 36px 36px 10px;
+}
+
+.ql-pebble {
+  border-radius: 56% 44% 52% 48% / 44% 54% 46% 56%;
+}
+
+.ql-glass-capsule {
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 0 20px 50px -24px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.dark .ql-glass-capsule {
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Custom hairline scrollbar for horizontal collections */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Optical compensation for dark themes */
+.dark body {
+  letter-spacing: 0.008em;
+}
+
+/* Reduced motion compliance */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* Visible accessible focus ring */
+:focus-visible {
+  outline: 2px solid var(--ql-accent);
+  outline-offset: 2px;
+}
