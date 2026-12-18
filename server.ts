@@ -2,10 +2,10 @@ import 'dotenv/config';
 import express from 'express';
 import type { Request, Response, NextFunction } from 'express';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { z } from 'zod';
-import { createServer as createViteServer } from 'vite';
 import {
   extractBearerToken,
   hashPassword,
@@ -36,10 +36,17 @@ declare global {
   }
 }
 
+const IS_VERCEL = Boolean(process.env.VERCEL || process.env.VERCEL_ENV);
 const PORT = Number(process.env.PORT || 3000);
-const UPLOADS_DIR = path.resolve(process.cwd(), 'uploads');
-if (!fs.existsSync(UPLOADS_DIR)) {
-  fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+const UPLOADS_DIR = IS_VERCEL
+  ? path.join(os.tmpdir(), 'qinglan-uploads')
+  : path.resolve(process.cwd(), 'uploads');
+try {
+  if (!fs.existsSync(UPLOADS_DIR)) {
+    fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+  }
+} catch (err) {
+  console.error('Could not initialize uploads directory:', err);
 }
 
 const app = express();
@@ -1309,6 +1316,9 @@ app.post('/api/admin/upload-image', requireAdmin, (req, res) => {
     res.status(400).json({ error: 'Invalid upload path.' });
     return;
   }
+  if (!fs.existsSync(UPLOADS_DIR)) {
+    fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+  }
   fs.writeFileSync(target, buffer);
   res.status(201).json({ url: `/uploads/${filename}` });
 });
@@ -1369,6 +1379,7 @@ async function start(): Promise<void> {
   loadDb();
   const isProd = process.env.NODE_ENV === 'production';
   if (!isProd) {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
@@ -1377,7 +1388,11 @@ async function start(): Promise<void> {
   } else {
     const distDir = path.resolve(process.cwd(), 'dist');
     app.use(express.static(distDir));
-    app.get('*', (_req, res) => {
+    app.get('*', (req, res) => {
+      if (req.path.startsWith('/api/')) {
+        res.status(404).json({ error: 'API route not found.' });
+        return;
+      }
       res.sendFile(path.join(distDir, 'index.html'));
     });
   }
@@ -1387,7 +1402,18 @@ async function start(): Promise<void> {
   });
 }
 
-start().catch((err) => {
-  console.error('Failed to start server:', err);
-  process.exit(1);
-});
+const isMainModule =
+  typeof process !== 'undefined' &&
+  Array.isArray(process.argv) &&
+  Boolean(process.argv[1]) &&
+  (process.argv[1].endsWith('server.ts') || process.argv[1].endsWith('server.js'));
+
+if (!IS_VERCEL && isMainModule) {
+  start().catch((err) => {
+    console.error('Failed to start server:', err);
+    process.exit(1);
+  });
+}
+
+export { app, start };
+export default app;

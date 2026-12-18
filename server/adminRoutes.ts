@@ -619,6 +619,9 @@ export function registerEnterpriseAdminRoutes(
       res.status(400).json({ error: 'Invalid upload path.' });
       return;
     }
+    if (!fs.existsSync(uploadsDir)) {
+      fs.mkdirSync(uploadsDir, { recursive: true });
+    }
     fs.writeFileSync(target, buffer);
     const asset = mutateDb((db) => {
       const rec = {
